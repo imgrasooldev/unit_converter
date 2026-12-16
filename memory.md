@@ -29,7 +29,19 @@ Aakhri update: 2026-12-17 — v1.0.0+1 tayyar, Play Console par upload baqi.
 - Upload key: `android/upload-keystore.jks`, password `android/key.properties` mein. **Dono git mein nahi** (gitignore) — sirf owner ke PC par; backup owner ke zimme. Gum hui to update nahi de sakte (Play App Signing se upload key reset karwani paregi).
 - Build: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`. Har update par `pubspec.yaml` mein version code (+N) barhayein.
 
-## Baqi kaam (owner)
-- `privacy-policy.html` kahin host karna (Google Sites / GitHub Pages) aur link Play Console mein dena.
-- `play-listing.md` mein support email.
-- Play Console: nayi app, .aab upload, production publish. Agar personal account Nov 2023 ke baad bana hai to pehle 12 testers / 14 din closed testing zaroori.
+## Launch ki haalat (2026-12-17)
+
+### Tayyar
+- Signed `.aab` v1.0.0+1 (upload key se, `jarsigner` verified). targetSdk 36, minSdk 24 (Flutter default) — Play ki maujooda shart poori.
+- Icon (512), feature graphic (1024×500), 4 phone screenshots, listing text — sab `store/`.
+- Data safety / content rating / ads / target audience ke jawab `store/play-listing.md` mein.
+- 10 tests pass, `flutter analyze` clean.
+- Code GitHub par (signing key ke baghair).
+
+### Launch se pehle baqi
+1. **Asal phone par test** — abhi nahi hua (is PC par emulator nahi chalta). `flutter build apk --release` → `build/app/outputs/flutter-apk/app-release.apk` phone par install kar ke chala lein.
+2. **Privacy policy ka link** — `store/privacy-policy.html` Google Sites / GitHub Pages par host kar ke URL Play Console mein.
+3. **Support email** — `store/play-listing.md` aur Play listing mein.
+4. **Account ki qisam** — personal account Nov 2023 ke baad bana ho to production se pehle 12 testers ke saath 14 din closed testing lazmi; 1 Feb 2027 deadline ke liye foran shuru karni hogi. Purana / organization account ho to seedha production.
+5. Play Console: nayi app → .aab upload → App content form → production (ya closed testing) → review (kuch ghante se kuch din).
+6. Signing key (`android/upload-keystore.jks` + `android/key.properties`) ki backup.
