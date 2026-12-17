@@ -4,12 +4,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unit_converter/app_state.dart';
 import 'package:unit_converter/main.dart';
 
+import 'fake_network.dart';
+
 Future<AppState> pumpApp(
   WidgetTester tester, [
   Map<String, Object> saved = const {},
 ]) async {
   SharedPreferences.setMockInitialValues(saved);
-  final state = AppState(await SharedPreferences.getInstance());
+  final state = AppState(
+    await SharedPreferences.getInstance(),
+    fetcher: fakeFetcher,
+  );
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
@@ -110,7 +115,7 @@ void main() {
 
     expect(state.history.single.input, '15');
 
-    state.selectTab(2);
+    await tester.tap(find.byTooltip('Favorites and history'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('History (1)'));
     await tester.pumpAndSettle();
@@ -159,8 +164,9 @@ void main() {
   testWidgets('percentage tool shows a live answer', (tester) async {
     final state = await pumpApp(tester);
 
-    state.selectTab(1);
+    state.selectTab(HomeTab.tools);
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Percentage'), 200);
     await tester.tap(find.text('Percentage'));
     await tester.pumpAndSettle();
 
@@ -168,5 +174,63 @@ void main() {
       find.byKey(const ValueKey('tool-headline')),
     );
     expect(headline.data, '300');
+  });
+
+  testWidgets('a favorite shows on the converter strip', (tester) async {
+    final state = await pumpApp(tester, {
+      'favorites': ['Weight|Tola|Gram'],
+    });
+
+    await tester.tap(find.text('tola → g'));
+    await tester.pumpAndSettle();
+
+    expect(state.category.name, 'Weight');
+    expect(state.to.name, 'Gram');
+  });
+
+  testWidgets('currency tab converts with downloaded rates', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+
+    final result = tester.widget<Text>(
+      find.byKey(const ValueKey('currency-result')),
+    );
+    expect(result.data, '280');
+
+    await tester.enterText(find.byKey(const ValueKey('currency-amount')), '10');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('currency-result'))).data,
+      '2,800',
+    );
+  });
+
+  testWidgets('weather tab shows the forecast for the city', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Weather'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lahore, Pakistan'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(const ValueKey('weather-temp'))).data,
+      '18°',
+    );
+    expect(find.text('Partly cloudy'), findsOneWidget);
+  });
+
+  testWidgets('offline currency explains the problem', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final state = AppState(
+      await SharedPreferences.getInstance(),
+      fetcher: failingFetcher,
+    );
+    await tester.pumpWidget(UnitConverterApp(state: state));
+    await tester.tap(find.text('Currency'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Couldn\'t load rates'), findsOneWidget);
   });
 }

@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unit_converter/app_state.dart';
 import 'package:unit_converter/main.dart';
 
+import '../test/fake_network.dart';
+
 Future<void> loadFont(String family, List<String> paths) async {
   final loader = FontLoader(family);
   for (final path in paths) {
@@ -46,7 +48,10 @@ void main() {
 
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues(saved);
-    final state = AppState(await SharedPreferences.getInstance());
+    final state = AppState(
+      await SharedPreferences.getInstance(),
+      fetcher: fakeFetcher,
+    );
     debugDisableShadows = false;
     await tester.pumpWidget(UnitConverterApp(state: state));
     await setup(state);
@@ -76,14 +81,22 @@ void main() {
     });
   });
 
-  testWidgets('3 tools', (tester) async {
-    await shoot(tester, '3-tools', (state) async {
-      state.selectTab(1);
+
+  testWidgets('4 weather', (tester) async {
+    await shoot(tester, '4-weather', (state) async {
+      state.selectTab(HomeTab.weather);
+      await state.weather.refresh();
     });
   });
 
-  testWidgets('4 dark gold', (tester) async {
-    await shoot(tester, '4-dark', brightness: Brightness.dark, (state) async {
+  testWidgets('5 tools', (tester) async {
+    await shoot(tester, '5-tools', (state) async {
+      state.selectTab(HomeTab.tools);
+    });
+  });
+
+  testWidgets('6 dark gold', (tester) async {
+    await shoot(tester, '6-dark', brightness: Brightness.dark, (state) async {
       state.open('Weight', fromName: 'Tola', toName: 'Gram', withInput: '2.5');
     });
   });

@@ -4,8 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'currency.dart';
 import 'expression.dart';
+import 'net.dart';
 import 'units.dart';
+import 'weather.dart';
 
 /// A saved pair of units, such as Meter → Foot.
 class Favorite {
@@ -70,9 +73,14 @@ class HistoryEntry {
 ///
 /// Everything is kept on the phone only, in shared preferences.
 class AppState extends ChangeNotifier {
-  AppState(this._prefs) {
+  AppState(this._prefs, {JsonFetcher fetcher = fetchJson})
+    : currency = CurrencyRates(_prefs, fetcher),
+      weather = WeatherStore(_prefs, fetcher) {
     _load();
   }
+
+  final CurrencyRates currency;
+  final WeatherStore weather;
 
   static const maxHistory = 100;
 

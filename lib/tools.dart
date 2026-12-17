@@ -75,24 +75,87 @@ int daysToNextBirthday(DateTime birth, DateTime today) {
   return daysBetween(today, next);
 }
 
-/// Body mass index from weight in kg and height in cm.
-double bmi(double kilograms, double centimeters) {
-  final meters = centimeters / 100;
-  return kilograms / (meters * meters);
+/// Gold karats and their purity out of 24.
+const goldKarats = [24, 22, 21, 18];
+
+/// Price of gold weighing [tola] at [karat], given the 24K rate per tola.
+double goldPrice(double tola, int karat, double ratePerTola24k) =>
+    tola * ratePerTola24k * karat / 24;
+
+/// Grams in one tola.
+const gramsPerTola = 11.6638038;
+
+/// A plot of [lengthFeet] × [widthFeet] in local land units.
+({
+  double squareFeet,
+  double squareYards,
+  double marla,
+  double kanal,
+  double marla225,
+})
+landArea(double lengthFeet, double widthFeet) {
+  final squareFeet = lengthFeet * widthFeet;
+  return (
+    squareFeet: squareFeet,
+    squareYards: squareFeet / 9,
+    marla: squareFeet / 272.25,
+    kanal: squareFeet / 272.25 / 20,
+    marla225: squareFeet / 225,
+  );
 }
 
-/// The WHO category for a BMI value.
-String bmiCategory(double value) {
-  if (value < 18.5) {
-    return 'Underweight';
+/// Silver nisab in tola.
+const silverNisabTola = 52.5;
+
+/// Zakat at 2.5% on [assets] minus [debts]. With a silver rate per tola,
+/// also says whether the net amount reaches the silver nisab.
+({double net, double zakat, double? nisab, bool due}) zakatDue(
+  double assets,
+  double debts, {
+  double? silverRatePerTola,
+}) {
+  final net = assets - debts;
+  final nisab = silverRatePerTola == null
+      ? null
+      : silverRatePerTola * silverNisabTola;
+  final due = net > 0 && (nisab == null || net >= nisab);
+  return (net: net, zakat: due ? net * 0.025 : 0, nisab: nisab, due: due);
+}
+
+/// Fuel needed and its cost for a trip.
+({double liters, double cost}) fuelCost(
+  double distanceKm,
+  double kmPerLiter,
+  double pricePerLiter, {
+  bool roundTrip = false,
+}) {
+  final liters = distanceKm * (roundTrip ? 2 : 1) / kmPerLiter;
+  return (liters: liters, cost: liters * pricePerLiter);
+}
+
+/// Monthly installment for a loan at [annualRatePercent] over [months].
+({double installment, double total, double interest}) loanInstallment(
+  double principal,
+  double annualRatePercent,
+  int months,
+) {
+  final rate = annualRatePercent / 12 / 100;
+  final installment = rate == 0
+      ? principal / months
+      : principal *
+            rate *
+            _power(1 + rate, months) /
+            (_power(1 + rate, months) - 1);
+  final total = installment * months;
+  return (installment: installment, total: total, interest: total - principal);
+}
+
+double _power(double base, int exponent) {
+  var result = 1.0;
+  for (var i = 0; i < exponent; i++) {
+    result *= base;
   }
-  if (value < 25) {
-    return 'Normal';
-  }
-  if (value < 30) {
-    return 'Overweight';
-  }
-  return 'Obese';
+  return result;
 }
 
 /// The bases offered by the number base tool.

@@ -3,12 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'screens/converter_screen.dart';
-import 'screens/saved_screen.dart';
+import 'screens/currency_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/tools_screen.dart';
+import 'screens/weather_screen.dart';
 import 'theme.dart';
 
-const appVersion = '1.1.0';
+const appVersion = '1.2.0';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,10 @@ class UnitConverterApp extends StatelessWidget {
           theme: buildTheme(Brightness.light),
           darkTheme: buildTheme(Brightness.dark),
           themeMode: state.themeMode,
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.15,
+            child: child!,
+          ),
           home: const HomeShell(),
         ),
       ),
@@ -55,7 +60,18 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onPause: () => AppScope.read(context).commitHistory(),
+      onResume: () => _refreshOnlineTab(AppScope.read(context).tabIndex),
     );
+  }
+
+  /// Downloads fresh data when an online tab is shown.
+  void _refreshOnlineTab(int index) {
+    final state = AppScope.read(context);
+    if (index == HomeTab.currency) {
+      state.currency.refresh();
+    } else if (index == HomeTab.weather) {
+      state.weather.refresh();
+    }
   }
 
   @override
@@ -70,11 +86,15 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: IndexedStack(
         index: state.tabIndex,
-        children: const [
-          ConverterScreen(),
-          ToolsScreen(),
-          SavedScreen(),
-          SettingsScreen(),
+        children: [
+          for (final (index, screen) in const [
+            ConverterScreen(),
+            CurrencyScreen(),
+            WeatherScreen(),
+            ToolsScreen(),
+            SettingsScreen(),
+          ].indexed)
+            TickerMode(enabled: index == state.tabIndex, child: screen),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -82,6 +102,7 @@ class _HomeShellState extends State<HomeShell> {
         onDestinationSelected: (index) {
           state.tap();
           state.selectTab(index);
+          _refreshOnlineTab(index);
         },
         destinations: const [
           NavigationDestination(
@@ -90,14 +111,18 @@ class _HomeShellState extends State<HomeShell> {
             label: 'Convert',
           ),
           NavigationDestination(
+            icon: Icon(Icons.currency_exchange_rounded),
+            label: 'Currency',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.wb_cloudy_outlined),
+            selectedIcon: Icon(Icons.wb_cloudy_rounded),
+            label: 'Weather',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.grid_view_rounded),
             selectedIcon: Icon(Icons.dashboard_rounded),
             label: 'Tools',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bookmark_border_rounded),
-            selectedIcon: Icon(Icons.bookmark_rounded),
-            label: 'Saved',
           ),
           NavigationDestination(
             icon: Icon(Icons.settings_outlined),
@@ -108,4 +133,13 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
   }
+}
+
+/// Bottom navigation tab positions.
+abstract final class HomeTab {
+  static const convert = 0;
+  static const currency = 1;
+  static const weather = 2;
+  static const tools = 3;
+  static const settings = 4;
 }

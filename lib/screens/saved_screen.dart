@@ -178,6 +178,7 @@ class _FavoritesList extends StatelessWidget {
                 fromName: favorite.from,
                 toName: favorite.to,
               );
+              Navigator.of(context).maybePop();
             },
           ),
         );
@@ -246,6 +247,7 @@ class _HistoryList extends StatelessWidget {
                 toName: entry.to,
                 withInput: entry.input,
               );
+              Navigator.of(context).maybePop();
             },
           ),
         );

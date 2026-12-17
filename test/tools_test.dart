@@ -56,12 +56,44 @@ void main() {
     );
   });
 
-  test('BMI and its category', () {
-    expect(bmi(70, 170), closeTo(24.22, 0.01));
-    expect(bmiCategory(17), 'Underweight');
-    expect(bmiCategory(22), 'Normal');
-    expect(bmiCategory(27), 'Overweight');
-    expect(bmiCategory(31), 'Obese');
+  test('gold price by karat', () {
+    expect(goldPrice(1, 24, 300000), 300000);
+    expect(goldPrice(2, 22, 240000), 440000);
+    expect(goldPrice(0.5, 21, 240000), 105000);
+  });
+
+  test('land area in local units', () {
+    final area = landArea(45, 30.25);
+    expect(area.squareFeet, closeTo(1361.25, 1e-9));
+    expect(area.marla, closeTo(5, 1e-9));
+    expect(area.kanal, closeTo(0.25, 1e-9));
+    expect(area.squareYards, closeTo(151.25, 1e-9));
+  });
+
+  test('zakat respects debts and nisab', () {
+    final plain = zakatDue(500000, 100000);
+    expect(plain.net, 400000);
+    expect(plain.zakat, 10000);
+    expect(plain.due, isTrue);
+
+    final small = zakatDue(100000, 0, silverRatePerTola: 3000);
+    expect(small.nisab, 157500);
+    expect(small.due, isFalse);
+    expect(small.zakat, 0);
+  });
+
+  test('fuel cost for one way and round trip', () {
+    final oneWay = fuelCost(380, 14, 270);
+    expect(oneWay.liters, closeTo(27.142857, 1e-5));
+    expect(oneWay.cost, closeTo(7328.571428, 1e-5));
+    expect(fuelCost(100, 10, 250, roundTrip: true).cost, 5000);
+  });
+
+  test('loan installment with and without markup', () {
+    final loan = loanInstallment(1000000, 18, 36);
+    expect(loan.installment, closeTo(36152.39, 0.01));
+    expect(loan.interest, closeTo(loan.total - 1000000, 1e-6));
+    expect(loanInstallment(120000, 0, 12).installment, 10000);
   });
 
   test('number bases', () {

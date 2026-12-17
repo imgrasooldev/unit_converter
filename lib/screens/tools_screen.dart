@@ -14,7 +14,40 @@ class _Tool {
   final WidgetBuilder builder;
 }
 
-final _tools = <_Tool>[
+final _pakistanTools = <_Tool>[
+  _Tool(
+    'Gold price',
+    'Tola, karat and today\'s rate',
+    Icons.diamond_rounded,
+    (_) => const GoldTool(),
+  ),
+  _Tool(
+    'Land area',
+    'Feet to marla and kanal',
+    Icons.landscape_rounded,
+    (_) => const LandTool(),
+  ),
+  _Tool(
+    'Zakat',
+    '2.5% on savings',
+    Icons.volunteer_activism_rounded,
+    (_) => const ZakatTool(),
+  ),
+  _Tool(
+    'Fuel cost',
+    'Petrol for a trip',
+    Icons.local_gas_station_rounded,
+    (_) => const FuelTool(),
+  ),
+  _Tool(
+    'Loan installment',
+    'Monthly qist (EMI)',
+    Icons.account_balance_rounded,
+    (_) => const LoanTool(),
+  ),
+];
+
+final _everydayTools = <_Tool>[
   _Tool(
     'Percentage',
     'X% of Y, share, change',
@@ -40,12 +73,6 @@ final _tools = <_Tool>[
     (_) => const AgeTool(),
   ),
   _Tool(
-    'BMI',
-    'Body mass index',
-    Icons.monitor_weight_rounded,
-    (_) => const BmiTool(),
-  ),
-  _Tool(
     'Date difference',
     'Days between two dates',
     Icons.date_range_rounded,
@@ -59,74 +86,109 @@ final _tools = <_Tool>[
   ),
 ];
 
+/// How many tools the app has, for the About card.
+int get toolCount => _pakistanTools.length + _everydayTools.length;
+
 class ToolsScreen extends StatelessWidget {
   const ToolsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Tools')),
-      body: GridView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+    Widget title(String text) => SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+      sliver: SliverToBoxAdapter(
+        child: Text(
+          text.toUpperCase(),
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.primary,
+            letterSpacing: 1.2,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+    Widget grid(List<_Tool> tools) => SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      sliver: SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           mainAxisSpacing: 12,
           crossAxisSpacing: 12,
-          mainAxisExtent: 164,
+          mainAxisExtent: 150,
         ),
-        itemCount: _tools.length,
-        itemBuilder: (context, index) {
-          final tool = _tools[index];
-          return Card(
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: () {
-                AppScope.read(context).tap();
-                Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: tool.builder));
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: Brand.header(theme.brightness),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(tool.icon, color: Colors.white),
-                    ),
-                    const Spacer(),
-                    Text(
-                      tool.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tool.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: isDark
-                            ? Brand.pale
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+        itemCount: tools.length,
+        itemBuilder: (context, index) => _ToolCard(tool: tools[index]),
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tools')),
+      body: CustomScrollView(
+        slivers: [
+          title('Pakistan'),
+          grid(_pakistanTools),
+          title('Everyday'),
+          grid(_everydayTools),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToolCard extends StatelessWidget {
+  const _ToolCard({required this.tool});
+
+  final _Tool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          AppScope.read(context).tap();
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: tool.builder));
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: Brand.header(theme.brightness),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(tool.icon, color: Colors.white),
+              ),
+              const Spacer(),
+              Text(
+                tool.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
                 ),
               ),
-            ),
-          );
-        },
+              const SizedBox(height: 2),
+              Text(
+                tool.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isDark
+                      ? Brand.pale
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -427,56 +489,6 @@ class _AgeToolState extends State<AgeTool> {
   }
 }
 
-class BmiTool extends StatefulWidget {
-  const BmiTool({super.key});
-
-  @override
-  State<BmiTool> createState() => _BmiToolState();
-}
-
-class _BmiToolState extends _FieldsState<BmiTool> {
-  @override
-  Map<String, String> get initialValues => {'weight': '70', 'height': '170'};
-
-  @override
-  Widget build(BuildContext context) {
-    final weight = number('weight');
-    final height = number('height');
-    final value = weight != null && height != null && height > 0
-        ? bmi(weight, height)
-        : null;
-    return ToolPage(
-      title: 'BMI',
-      icon: Icons.monitor_weight_rounded,
-      children: [
-        NumberField(
-          label: 'Weight',
-          controller: field('weight'),
-          onChanged: refresh,
-          suffix: 'kg',
-        ),
-        NumberField(
-          label: 'Height',
-          controller: field('height'),
-          onChanged: refresh,
-          suffix: 'cm',
-        ),
-        ResultPanel(
-          caption: 'Body mass index',
-          headline: value == null ? '—' : value.toStringAsFixed(1),
-          badge: value == null ? null : bmiCategory(value),
-          lines: const [
-            ('Underweight', 'below 18.5'),
-            ('Normal', '18.5 – 24.9'),
-            ('Overweight', '25 – 29.9'),
-            ('Obese', '30 and above'),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
 class DateDifferenceTool extends StatefulWidget {
   const DateDifferenceTool({super.key});
 
@@ -579,6 +591,339 @@ class _NumberBaseToolState extends State<NumberBaseTool> {
                   for (final name in ['Decimal', 'Binary', 'Octal'])
                     (name, results[name]!),
                 ],
+        ),
+      ],
+    );
+  }
+}
+
+class GoldTool extends StatefulWidget {
+  const GoldTool({super.key});
+
+  @override
+  State<GoldTool> createState() => _GoldToolState();
+}
+
+class _GoldToolState extends _FieldsState<GoldTool> {
+  int _karat = 22;
+  bool _inGrams = false;
+
+  @override
+  Map<String, String> get initialValues => {'weight': '1', 'rate': ''};
+
+  @override
+  Widget build(BuildContext context) {
+    final weight = number('weight');
+    final rate = number('rate');
+    final tola = weight == null
+        ? null
+        : (_inGrams ? weight / gramsPerTola : weight);
+    final price = tola != null && rate != null
+        ? goldPrice(tola, _karat, rate)
+        : null;
+    return ToolPage(
+      title: 'Gold price',
+      icon: Icons.diamond_rounded,
+      children: [
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: false, label: Text('Tola')),
+            ButtonSegment(value: true, label: Text('Gram')),
+          ],
+          selected: {_inGrams},
+          showSelectedIcon: false,
+          onSelectionChanged: (value) => setState(() => _inGrams = value.first),
+        ),
+        const SizedBox(height: 16),
+        NumberField(
+          label: 'Weight',
+          controller: field('weight'),
+          onChanged: refresh,
+          suffix: _inGrams ? 'g' : 'tola',
+        ),
+        NumberField(
+          label: 'Today\'s 24K rate per tola',
+          controller: field('rate'),
+          onChanged: refresh,
+          icon: Icons.sell_rounded,
+        ),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final karat in goldKarats)
+              ChoiceChip(
+                label: Text('${karat}K'),
+                selected: karat == _karat,
+                onSelected: (_) => setState(() => _karat = karat),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        ResultPanel(
+          caption: 'Gold value',
+          headline: price == null ? 'Enter the rate' : show(price),
+          badge: '${_karat}K',
+          lines: [
+            if (tola != null) ('Weight in tola', show(tola)),
+            if (tola != null) ('Weight in grams', show(tola * gramsPerTola)),
+            if (tola != null)
+              ('Masha / ratti', '${show(tola * 12)} / ${show(tola * 96)}'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class LandTool extends StatefulWidget {
+  const LandTool({super.key});
+
+  @override
+  State<LandTool> createState() => _LandToolState();
+}
+
+class _LandToolState extends _FieldsState<LandTool> {
+  @override
+  Map<String, String> get initialValues => {'length': '50', 'width': '30'};
+
+  @override
+  Widget build(BuildContext context) {
+    final length = number('length');
+    final width = number('width');
+    final area = length != null && width != null
+        ? landArea(length, width)
+        : null;
+    return ToolPage(
+      title: 'Land area',
+      icon: Icons.landscape_rounded,
+      children: [
+        NumberField(
+          label: 'Length',
+          controller: field('length'),
+          onChanged: refresh,
+          suffix: 'ft',
+        ),
+        NumberField(
+          label: 'Width',
+          controller: field('width'),
+          onChanged: refresh,
+          suffix: 'ft',
+        ),
+        ResultPanel(
+          caption: 'Area',
+          headline: area == null ? '—' : '${show(area.marla)} marla',
+          badge: '272.25 ft² marla',
+          lines: area == null
+              ? const []
+              : [
+                  ('Square feet', show(area.squareFeet)),
+                  ('Square yards (gaz)', show(area.squareYards)),
+                  ('Kanal', show(area.kanal)),
+                  ('Marla (225 ft²)', show(area.marla225)),
+                ],
+        ),
+      ],
+    );
+  }
+}
+
+class ZakatTool extends StatefulWidget {
+  const ZakatTool({super.key});
+
+  @override
+  State<ZakatTool> createState() => _ZakatToolState();
+}
+
+class _ZakatToolState extends _FieldsState<ZakatTool> {
+  static const _assetFields = {
+    'cash': 'Cash and bank balance',
+    'gold': 'Value of gold',
+    'silver': 'Value of silver',
+    'business': 'Business stock',
+    'receivable': 'Money others owe you',
+  };
+
+  @override
+  Map<String, String> get initialValues => {'cash': '500000'};
+
+  @override
+  Widget build(BuildContext context) {
+    final assets = _assetFields.keys.fold<double>(
+      0,
+      (sum, name) => sum + (number(name) ?? 0),
+    );
+    final debts = number('debts') ?? 0;
+    final result = zakatDue(
+      assets,
+      debts,
+      silverRatePerTola: number('silverRate'),
+    );
+    return ToolPage(
+      title: 'Zakat',
+      icon: Icons.volunteer_activism_rounded,
+      children: [
+        for (final entry in _assetFields.entries)
+          NumberField(
+            label: entry.value,
+            controller: field(entry.key),
+            onChanged: refresh,
+          ),
+        NumberField(
+          label: 'Debts due now',
+          controller: field('debts'),
+          onChanged: refresh,
+          icon: Icons.remove_circle_outline_rounded,
+        ),
+        NumberField(
+          label: 'Silver rate per tola (optional, for nisab)',
+          controller: field('silverRate'),
+          onChanged: refresh,
+        ),
+        ResultPanel(
+          caption: 'Zakat to pay',
+          headline: show(result.zakat),
+          badge: result.due ? '2.5%' : 'Below nisab',
+          lines: [
+            ('Total assets', show(assets)),
+            ('Net after debts', show(result.net)),
+            if (result.nisab != null)
+              ('Nisab (52.5 tola silver)', show(result.nisab)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'A general guide only. For your own case, please ask a scholar.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class FuelTool extends StatefulWidget {
+  const FuelTool({super.key});
+
+  @override
+  State<FuelTool> createState() => _FuelToolState();
+}
+
+class _FuelToolState extends _FieldsState<FuelTool> {
+  bool _roundTrip = false;
+
+  @override
+  Map<String, String> get initialValues => {
+    'distance': '380',
+    'average': '14',
+    'price': '',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final distance = number('distance');
+    final average = number('average');
+    final price = number('price');
+    final result = distance != null && average != null && average > 0
+        ? fuelCost(distance, average, price ?? 0, roundTrip: _roundTrip)
+        : null;
+    return ToolPage(
+      title: 'Fuel cost',
+      icon: Icons.local_gas_station_rounded,
+      children: [
+        NumberField(
+          label: 'Distance',
+          controller: field('distance'),
+          onChanged: refresh,
+          suffix: 'km',
+        ),
+        NumberField(
+          label: 'Car average',
+          controller: field('average'),
+          onChanged: refresh,
+          suffix: 'km/L',
+        ),
+        NumberField(
+          label: 'Petrol price per liter',
+          controller: field('price'),
+          onChanged: refresh,
+        ),
+        SwitchListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+          title: const Text('Round trip (go and come back)'),
+          value: _roundTrip,
+          onChanged: (value) => setState(() => _roundTrip = value),
+        ),
+        ResultPanel(
+          caption: 'Trip cost',
+          headline: result == null || price == null
+              ? 'Enter the price'
+              : show(result.cost),
+          lines: [
+            if (result != null) ('Fuel needed', '${show(result.liters)} L'),
+            if (distance != null)
+              ('Distance', '${show(distance * (_roundTrip ? 2 : 1))} km'),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class LoanTool extends StatefulWidget {
+  const LoanTool({super.key});
+
+  @override
+  State<LoanTool> createState() => _LoanToolState();
+}
+
+class _LoanToolState extends _FieldsState<LoanTool> {
+  @override
+  Map<String, String> get initialValues => {
+    'amount': '1000000',
+    'rate': '18',
+    'months': '36',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = number('amount');
+    final rate = number('rate');
+    final months = number('months')?.round();
+    final result =
+        amount != null && rate != null && months != null && months > 0
+        ? loanInstallment(amount, rate, months)
+        : null;
+    return ToolPage(
+      title: 'Loan installment',
+      icon: Icons.account_balance_rounded,
+      children: [
+        NumberField(
+          label: 'Amount',
+          controller: field('amount'),
+          onChanged: refresh,
+        ),
+        NumberField(
+          label: 'Yearly rate',
+          controller: field('rate'),
+          onChanged: refresh,
+          suffix: '%',
+        ),
+        NumberField(
+          label: 'Months',
+          controller: field('months'),
+          onChanged: refresh,
+        ),
+        ResultPanel(
+          caption: 'Monthly installment',
+          headline: show(result?.installment),
+          lines: [
+            ('Total you pay', show(result?.total)),
+            ('Total markup', show(result?.interest)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'An estimate only. Banks may charge fees or calculate differently.',
+          style: Theme.of(context).textTheme.bodySmall,
         ),
       ],
     );

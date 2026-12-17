@@ -77,6 +77,16 @@ class NumberField extends StatelessWidget {
           labelText: label,
           suffixText: suffix,
           prefixIcon: icon == null ? null : Icon(icon),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: 'Clear',
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  onPressed: () {
+                    controller.clear();
+                    onChanged();
+                  },
+                ),
         ),
         onChanged: (_) => onChanged(),
       ),
@@ -127,6 +137,18 @@ class ResultPanel extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+              ),
+              IconButton(
+                tooltip: 'Copy result',
+                visualDensity: VisualDensity.compact,
+                color: Colors.white,
+                icon: const Icon(Icons.copy_rounded, size: 18),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: headline));
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(const SnackBar(content: Text('Copied')));
+                },
               ),
               if (badge != null)
                 Container(

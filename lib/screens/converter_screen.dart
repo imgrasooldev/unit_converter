@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../units.dart';
 import '../widgets/keypad.dart';
 import '../widgets/unit_picker.dart';
+import 'saved_screen.dart';
 import 'search_screen.dart';
 
 class ConverterScreen extends StatelessWidget {
@@ -15,13 +16,33 @@ class ConverterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      children: [
-        _Header(),
-        _CategoryBar(),
-        Expanded(child: _AllUnitsList()),
-        _KeypadPanel(),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        final keyHeight = ((height - 470) / 5 - 5).clamp(32.0, 46.0);
+        if (height >= 600) {
+          return Column(
+            children: [
+              const _Header(),
+              const _CategoryBar(),
+              const _FavoritesStrip(),
+              const Expanded(child: _AllUnitsList()),
+              _KeypadPanel(keyHeight: keyHeight),
+            ],
+          );
+        }
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              const _Header(),
+              const _CategoryBar(),
+              const _FavoritesStrip(),
+              _KeypadPanel(keyHeight: keyHeight),
+              const SizedBox(height: 320, child: _AllUnitsList()),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -127,6 +148,16 @@ class _HeaderState extends State<_Header> {
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Favorites and history',
+                    color: onHeader,
+                    icon: const Icon(Icons.bookmarks_outlined),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SavedScreen(),
+                      ),
+                    ),
+                  ),
+                  IconButton(
                     tooltip: state.isFavorite
                         ? 'Remove from favorites'
                         : 'Add to favorites',
@@ -215,6 +246,7 @@ class _HeaderState extends State<_Header> {
                         value: state.format(state.result),
                         valueKey: const ValueKey('result'),
                         emphasize: true,
+                        onValueTap: () => _copy(state),
                         actions: [
                           _MiniAction(
                             icon: Icons.copy_rounded,
@@ -251,7 +283,10 @@ class _ValueRow extends StatelessWidget {
     this.emphasize = false,
     this.dimValue = false,
     this.actions = const [],
+    this.onValueTap,
   });
+
+  final VoidCallback? onValueTap;
 
   final String label;
   final Unit unit;
@@ -342,34 +377,37 @@ class _ValueRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(color: subtle),
                   ),
-                FittedBox(
-                  key: valueKey,
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween(
-                          begin: const Offset(0, 0.15),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
+                GestureDetector(
+                  onTap: onValueTap,
+                  child: FittedBox(
+                    key: valueKey,
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween(
+                            begin: const Offset(0, 0.15),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
                       ),
-                    ),
-                    child: Text(
-                      value,
-                      key: emphasize ? ValueKey(value) : null,
-                      maxLines: 1,
-                      textScaler: TextScaler.noScaling,
-                      style: theme.textTheme.displaySmall?.copyWith(
-                        color: dimValue ? subtle : Colors.white,
-                        fontWeight: emphasize
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                        fontSize: 32,
-                        letterSpacing: -0.5,
+                      child: Text(
+                        value,
+                        key: emphasize ? ValueKey(value) : null,
+                        maxLines: 1,
+                        textScaler: TextScaler.noScaling,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: dimValue ? subtle : Colors.white,
+                          fontWeight: emphasize
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          fontSize: 32,
+                          letterSpacing: -0.5,
+                        ),
                       ),
                     ),
                   ),
@@ -460,10 +498,46 @@ class _CategoryBar extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-        itemCount: categories.length,
+        itemCount: categories.length + 1,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
-          final category = categories[index];
+          if (index == 0) {
+            return Tooltip(
+              message: 'All categories',
+              child: Material(
+                color: isDark ? const Color(0xFF2A2560) : Brand.mist,
+                shape: const StadiumBorder(),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () {
+                    state.tap();
+                    _showAllCategories(context, state);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.apps_rounded,
+                          size: 18,
+                          color: scheme.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'All',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
+          final category = categories[index - 1];
           final selected = category == state.category;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 200),
@@ -635,12 +709,15 @@ class _AllUnitsList extends StatelessWidget {
 }
 
 class _KeypadPanel extends StatelessWidget {
-  const _KeypadPanel();
+  const _KeypadPanel({required this.keyHeight});
+
+  final double keyHeight;
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Keypad(
+      keyHeight: keyHeight,
       onKey: (key) {
         state.tap();
         state.press(key);
@@ -656,4 +733,152 @@ class _KeypadPanel extends StatelessWidget {
       },
     );
   }
+}
+
+/// Saved unit pairs, one tap away on the converter.
+class _FavoritesStrip extends StatelessWidget {
+  const _FavoritesStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    if (state.favorites.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      height: 40,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        itemCount: state.favorites.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final favorite = state.favorites[index];
+          final active = favorite == state.currentPair;
+          final from = unitNamed(
+            categoryNamed(favorite.category),
+            favorite.from,
+          );
+          final to = unitNamed(categoryNamed(favorite.category), favorite.to);
+          return ActionChip(
+            avatar: Icon(
+              Icons.star_rounded,
+              size: 16,
+              color: active ? scheme.onPrimary : const Color(0xFFEF9F27),
+            ),
+            label: Text(
+              '${from?.symbol ?? favorite.from} → ${to?.symbol ?? favorite.to}',
+            ),
+            labelStyle: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: active ? scheme.onPrimary : null,
+            ),
+            backgroundColor: active ? scheme.primary : null,
+            visualDensity: VisualDensity.compact,
+            shape: const StadiumBorder(),
+            onPressed: () {
+              state.tap();
+              state.open(
+                favorite.category,
+                fromName: favorite.from,
+                toName: favorite.to,
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+void _showAllCategories(BuildContext context, AppState state) {
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (context) {
+      final theme = Theme.of(context);
+      final scheme = theme.colorScheme;
+      final isDark = theme.brightness == Brightness.dark;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                child: Text(
+                  'Choose a category',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              GridView.count(
+                crossAxisCount: 3,
+                shrinkWrap: true,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.05,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final category in categories)
+                    Material(
+                      color: category == state.category
+                          ? scheme.primary
+                          : (isDark ? const Color(0xFF1C1A28) : Brand.mist),
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: () {
+                          state.tap();
+                          state.selectCategory(category);
+                          Navigator.pop(context);
+                        },
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              category.icon,
+                              size: 28,
+                              color: category == state.category
+                                  ? scheme.onPrimary
+                                  : scheme.primary,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              category.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: category == state.category
+                                    ? scheme.onPrimary
+                                    : null,
+                              ),
+                            ),
+                            Text(
+                              '${category.units.length} units',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: category == state.category
+                                    ? scheme.onPrimary.withValues(alpha: 0.8)
+                                    : scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

@@ -10,7 +10,10 @@ class Keypad extends StatelessWidget {
     required this.onEquals,
     required this.isOpen,
     required this.onToggle,
+    this.keyHeight = 46,
   });
+
+  final double keyHeight;
 
   final ValueChanged<String> onKey;
   final VoidCallback onEquals;
@@ -104,6 +107,7 @@ class Keypad extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 3),
                             child: _Key(
                               label: key,
+                              height: keyHeight,
                               onTap: () => key == '=' ? onEquals() : onKey(key),
                               onLongPress: key == '⌫' ? () => onKey('C') : null,
                             ),
@@ -120,9 +124,15 @@ class Keypad extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.label, required this.onTap, this.onLongPress});
+  const _Key({
+    required this.label,
+    required this.onTap,
+    required this.height,
+    this.onLongPress,
+  });
 
   final String label;
+  final double height;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
@@ -171,7 +181,10 @@ class _Key extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           onTap: onTap,
           onLongPress: onLongPress,
-          child: SizedBox(height: 46, child: Center(child: content)),
+          child: SizedBox(
+            height: height,
+            child: Center(child: content),
+          ),
         ),
       ),
     );

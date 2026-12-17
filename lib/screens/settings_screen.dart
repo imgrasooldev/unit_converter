@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../main.dart';
 import '../theme.dart';
 import '../units.dart';
+import 'tools_screen.dart' show toolCount;
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -150,7 +151,7 @@ class SettingsScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           '${categories.length} categories · $unitCount units · '
-                          '7 tools',
+                          '$toolCount tools · currency · weather',
                           style: theme.textTheme.bodySmall,
                         ),
                       ],
@@ -171,8 +172,10 @@ class SettingsScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Works fully offline. No account, no ads. Your favorites '
-                  'and history stay on this phone and are never shared.',
+                  'No account, no ads, no tracking. Converter and tools work '
+                  'offline. Currency rates and weather are downloaded from '
+                  'public services; nothing about you is sent. Your '
+                  'favorites and history stay on this phone.',
                   style: theme.textTheme.bodySmall,
                 ),
               ),

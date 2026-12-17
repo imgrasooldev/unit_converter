@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for downloading public currency rates and weather. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Unit Converter"
         android:name="${applicationName}"
