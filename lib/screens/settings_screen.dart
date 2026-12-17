@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
-import '../main.dart';
 import '../theme.dart';
 import '../units.dart';
+import '../update.dart';
+import '../widgets/update_dialog.dart';
 import 'tools_screen.dart' show toolCount;
 
 class SettingsScreen extends StatelessWidget {
@@ -161,6 +162,15 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const _SettingIcon(Icons.system_update_rounded),
+              title: const Text('Check for updates'),
+              subtitle: const Text('Get the newest version from Google Play'),
+              onTap: () => checkForUpdateNow(context, state.updates),
+            ),
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -173,8 +183,9 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   'No account, no ads, no tracking. Converter and tools work '
-                  'offline. Currency rates and weather are downloaded from '
-                  'public services; nothing about you is sent. Your '
+                  'offline. Currency rates, weather and update notices are '
+                  'downloaded from public services; nothing about you is '
+                  'sent. Your '
                   'favorites and history stay on this phone.',
                   style: theme.textTheme.bodySmall,
                 ),

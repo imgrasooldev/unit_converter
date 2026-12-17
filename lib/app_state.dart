@@ -8,6 +8,7 @@ import 'currency.dart';
 import 'expression.dart';
 import 'net.dart';
 import 'units.dart';
+import 'update.dart';
 import 'weather.dart';
 
 /// A saved pair of units, such as Meter → Foot.
@@ -75,12 +76,14 @@ class HistoryEntry {
 class AppState extends ChangeNotifier {
   AppState(this._prefs, {JsonFetcher fetcher = fetchJson})
     : currency = CurrencyRates(_prefs, fetcher),
-      weather = WeatherStore(_prefs, fetcher) {
+      weather = WeatherStore(_prefs, fetcher),
+      updates = UpdateChecker(_prefs, fetcher) {
     _load();
   }
 
   final CurrencyRates currency;
   final WeatherStore weather;
+  final UpdateChecker updates;
 
   static const maxHistory = 100;
 

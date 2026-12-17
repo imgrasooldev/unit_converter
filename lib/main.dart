@@ -8,8 +8,7 @@ import 'screens/settings_screen.dart';
 import 'screens/tools_screen.dart';
 import 'screens/weather_screen.dart';
 import 'theme.dart';
-
-const appVersion = '1.2.0';
+import 'widgets/update_dialog.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,8 +59,21 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     _lifecycle = AppLifecycleListener(
       onPause: () => AppScope.read(context).commitHistory(),
-      onResume: () => _refreshOnlineTab(AppScope.read(context).tabIndex),
+      onResume: () {
+        _refreshOnlineTab(AppScope.read(context).tabIndex);
+        _checkForUpdate();
+      },
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  /// Offers a newer version from the Play Store, if the update file has one.
+  Future<void> _checkForUpdate() async {
+    final updates = AppScope.read(context).updates;
+    final info = await updates.check();
+    if (info != null && mounted) {
+      await showUpdateDialog(context, info, updates);
+    }
   }
 
   /// Downloads fresh data when an online tab is shown.

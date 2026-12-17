@@ -9,6 +9,9 @@ Future<Map<String, dynamic>> fakeFetcher(Uri uri) async {
       'rates': {'USD': 1, 'PKR': 280, 'AED': 3.6725, 'SAR': 3.75, 'GBP': 0.79},
     };
   }
+  if (uri.host == 'imgrasooldev.github.io') {
+    return {'latest_build': 1, 'latest_version': '1.0.0', 'minimum_build': 0};
+  }
   final hours = [for (var h = 0; h < 48; h++) h];
   String hour(int h) =>
       '2026-12-${(17 + h ~/ 24).toString().padLeft(2, '0')}T'

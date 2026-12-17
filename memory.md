@@ -36,19 +36,22 @@ Aakhri update: 2026-12-17 — v1.2.0+3: Currency + Weather (internet), Pakistani
 - Upload key: `android/upload-keystore.jks`, password `android/key.properties` mein. **Dono git mein nahi** (gitignore) — sirf owner ke PC par; backup owner ke zimme. Gum hui to update nahi de sakte (Play App Signing se upload key reset karwani paregi).
 - Build: `flutter build appbundle --release` → `build/app/outputs/bundle/release/app-release.aab`. Har update par `pubspec.yaml` mein version code (+N) barhayein.
 
-## Launch ki haalat (2026-12-17)
+## Launch ki haalat (2026-12-17, Play Console)
 
-### Tayyar
-- Purana signed `.aab` v1.0.0+1 bana tha (doosre PC par). **v1.1.0+2 ka .aab abhi nahi bana** — signing key doosre PC par hai, wahin `flutter build appbundle --release`. targetSdk 36, minSdk 24 (Flutter default) — Play ki maujooda shart poori.
-- Icon (512), feature graphic, screenshots (1-length, 2-land, 4-weather, 5-tools, 6-dark; currency ka phone se lena), listing text + privacy policy (internet wala) — sab `store/`.
-- Data safety / content rating / ads / target audience ke jawab `store/play-listing.md` mein.
-- 47 tests pass, `flutter analyze` clean.
-- Code GitHub par (signing key ke baghair).
+- **Nayi upload key** isi laptop (D:) par bani 2026-12-17: `android/upload-keystore.jks` + `android/key.properties` (purani key owner se gum). SHA-256 `FB:3F:1C:46…:33:85`. Backup owner ke zimme (Drive + USB).
+- Play Console app: "Unit Converter", package `com.simpleunits.unit_converter`, app id 4975651326967494477, account 7216963412535404831 (personal, isi mein DK ki draft app bhi).
+- Bhara hua: store listing (text, icon, graphic, 5 screenshots), category Tools, contact email (owner Gmail), privacy policy = https://imgrasooldev.github.io/unit_converter/store/privacy-policy.html (GitHub Pages, main / root), Ads No, sign-in No, Govt No, Financial none, Health none, Ad ID No, target 18+, Data safety "no data", rating 3+.
+- Closed testing - Alpha track: 178 mulk; release 1.2.0 (code 3) ka .aab upload.
+- Owner ke baqi kaam: trader status (Yes/No), 12 testers ki email list, "Send for review", 14 din closed testing, phir production.
+- Browser upload 10 MB tak: 50 MB .aab ko 9 MB tukdon mein page ke andar jor kar daala gaya (DataTransfer).
 
-### Launch se pehle baqi
-1. **Asal phone par test** — v1.1.0 debug TECNO CL6 par chala; owner ki taraf se poora haath se test baqi.
-2. **Privacy policy ka link** — `store/privacy-policy.html` Google Sites / GitHub Pages par host kar ke URL Play Console mein.
-3. **Support email** — `store/play-listing.md` aur Play listing mein.
-4. **Account ki qisam** — personal account Nov 2023 ke baad bana ho to production se pehle 12 testers ke saath 14 din closed testing lazmi; 1 Feb 2027 deadline ke liye foran shuru karni hogi. Purana / organization account ho to seedha production.
-5. Play Console: nayi app → .aab upload → App content form → production (ya closed testing) → review (kuch ghante se kuch din).
-6. Signing key (`android/upload-keystore.jks` + `android/key.properties`) ki backup.
+## Baad mein (owner 2026-12-17)
+- ~~Force update~~ — 1.3.0+4 mein ban gaya (neeche dekhein).
+
+## Update ka tareeqa (1.3.0 se)
+- App shuru/wapas aane par (6 ghante mein ek dafa) `store/app-update.json` parhti hai (GitHub Pages).
+- Naya version Play par live ho jaye to: `latest_build` = naya version code, `latest_version` = naam, `message` = kya naya. Push karein → users ko "Update available" (Later ke saath, har version par ek dafa).
+- Zabardasti update: `minimum_build` = woh code jis se neeche koi chal na sake → "Update required", band nahi hota.
+- Pehle Play par live ho, phir json badlein; warna users ko Play par update nahi milega.
+- `lib/update.dart` mein `appVersion`/`appBuild` pubspec ke barabar rakhein (test check karta hai).
+- App size kam karna — owner ne poocha.

@@ -81,7 +81,6 @@ void main() {
     });
   });
 
-
   testWidgets('4 weather', (tester) async {
     await shoot(tester, '4-weather', (state) async {
       state.selectTab(HomeTab.weather);
