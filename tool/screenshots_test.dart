@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unit_converter/app_state.dart';
 import 'package:unit_converter/main.dart';
 
 Future<void> loadFont(String family, List<String> paths) async {
@@ -32,8 +34,9 @@ void main() {
   Future<void> shoot(
     WidgetTester tester,
     String name,
-    Future<void> Function() setup, {
+    Future<void> Function(AppState state) setup, {
     Brightness brightness = Brightness.light,
+    Map<String, Object> saved = const {},
   }) async {
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 2.625;
@@ -41,9 +44,12 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues(saved);
+    final state = AppState(await SharedPreferences.getInstance());
     debugDisableShadows = false;
-    await tester.pumpWidget(const UnitConverterApp());
-    await setup();
+    await tester.pumpWidget(UnitConverterApp(state: state));
+    await setup(state);
     await tester.pumpAndSettle();
     await expectLater(
       find.byType(MaterialApp),
@@ -53,38 +59,32 @@ void main() {
   }
 
   testWidgets('1 length', (tester) async {
-    await shoot(tester, '1-length', () async {
-      await tester.enterText(find.byKey(const ValueKey('value-input')), '5');
-      FocusManager.instance.primaryFocus?.unfocus();
+    await shoot(tester, '1-length', (state) async {
+      state.input = '5';
+      state.setFrom(state.from);
     });
   });
 
-  testWidgets('2 temperature', (tester) async {
-    await shoot(tester, '2-temperature', () async {
-      await tester.tap(find.text('Temperature'));
-      await tester.pump();
-      await tester.enterText(find.byKey(const ValueKey('value-input')), '37');
-      FocusManager.instance.primaryFocus?.unfocus();
+  testWidgets('2 land', (tester) async {
+    await shoot(tester, '2-land', (state) async {
+      state.open(
+        'Area',
+        fromName: 'Kanal (20 marla)',
+        toName: 'Square foot',
+        withInput: '2+10÷20',
+      );
     });
   });
 
-  testWidgets('3 weight all units', (tester) async {
-    await shoot(tester, '3-weight', () async {
-      await tester.tap(find.text('Weight'));
-      await tester.pump();
-      await tester.enterText(find.byKey(const ValueKey('value-input')), '10');
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pump();
-      await tester.drag(find.byType(ListView), const Offset(0, -500));
+  testWidgets('3 tools', (tester) async {
+    await shoot(tester, '3-tools', (state) async {
+      state.selectTab(1);
     });
   });
 
-  testWidgets('4 dark area', (tester) async {
-    await shoot(tester, '4-dark', brightness: Brightness.dark, () async {
-      await tester.tap(find.text('Area'));
-      await tester.pump();
-      await tester.enterText(find.byKey(const ValueKey('value-input')), '2500');
-      FocusManager.instance.primaryFocus?.unfocus();
+  testWidgets('4 dark gold', (tester) async {
+    await shoot(tester, '4-dark', brightness: Brightness.dark, (state) async {
+      state.open('Weight', fromName: 'Tola', toName: 'Gram', withInput: '2.5');
     });
   });
 }
